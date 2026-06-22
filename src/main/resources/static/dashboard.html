@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Security - PhishingShield</title>
+
+    <!-- Google Fonts & FontAwesome -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #08081e 0%, #12123a 50%, #0c0d28 100%);
+            --glass-bg: rgba(255, 255, 255, 0.04);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glass-hover: rgba(255, 255, 255, 0.08);
+            --primary-accent: #ff4757;
+            --accent-success: #2ed573;
+            --accent-warning: #ffa502;
+            --accent-info: #1e90ff;
+            --text-main: #f1f2f6;
+            --text-muted: #a4b0be;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Styles */
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .glass-nav {
+            background: rgba(8, 8, 30, 0.7);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .nav-link-custom {
+            color: var(--text-muted);
+            font-weight: 600;
+            padding: 10px 20px;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-link-custom:hover, .nav-link-custom.active {
+            color: var(--text-main);
+            background: var(--glass-hover);
+        }
+
+        .nav-link-custom.active {
+            border-bottom: 2px solid var(--primary-accent);
+        }
+
+        /* Buttons & Badges */
+        .btn-accent {
+            background: linear-gradient(135deg, var(--primary-accent) 0%, #ff6b81 100%);
+            border: none;
+            color: white;
+            font-weight: 700;
+            border-radius: 12px;
+            padding: 12px 24px;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);
+            transition: all 0.2s ease;
+        }
+
+        .btn-accent:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 71, 87, 0.5);
+            background: linear-gradient(135deg, #ff6b81 0%, #ff4757 100%);
+        }
+
+        .btn-accent:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-outline-custom {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 12px 24px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-outline-custom:hover {
+            background: var(--glass-hover);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .badge-risk {
+            font-weight: 800;
+            padding: 8px 16px;
+            border-radius: 10px;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-risk-critical { background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .badge-risk-high { background: rgba(249, 115, 22, 0.15); color: #f97316; border: 1px solid rgba(249, 115, 22, 0.3); }
+        .badge-risk-medium { background: rgba(245, 158, 11, 0.15); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); }
+        .badge-risk-low { background: rgba(59, 130, 246, 0.15); color: #3b82f6; border: 1px solid rgba(59, 130, 246, 0.3); }
+        .badge-risk-safe { background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.3); }
+
+        .badge-cat {
+            font-weight: 600;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+        }
+        .badge-cat-promotional { background: rgba(253, 186, 116, 0.15); color: #fdba74; border: 1px solid rgba(253, 186, 116, 0.2); }
+        .badge-cat-social { background: rgba(196, 181, 253, 0.15); color: #c4b5fd; border: 1px solid rgba(196, 181, 253, 0.2); }
+        .badge-cat-updates { background: rgba(110, 231, 183, 0.15); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.2); }
+        .badge-cat-personal { background: rgba(147, 197, 253, 0.15); color: #93c5fd; border: 1px solid rgba(147, 197, 253, 0.2); }
+
+        /* Form elements */
+        .form-control-custom {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            border-radius: 16px;
+            padding: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-control-custom:focus {
+            background: rgba(0, 0, 0, 0.3);
+            border-color: var(--primary-accent);
+            box-shadow: 0 0 10px rgba(255, 71, 87, 0.2);
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .form-select-custom {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            border-radius: 12px;
+            padding: 8px 35px 8px 15px;
+            cursor: pointer;
+        }
+        .form-select-custom:focus {
+            border-color: var(--primary-accent);
+            background-color: #12123a;
+            color: var(--text-main);
+            box-shadow: none;
+        }
+        .form-select-custom option {
+            background: #12123a;
+            color: var(--text-main);
+        }
+
+        /* Tab Content Transitions */
+        .tab-content-pane {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .tab-content-pane.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* KPI Card Styles */
+        .kpi-card {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .kpi-icon {
+            font-size: 2.2rem;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+        }
+
+        /* Score Display Gauges */
+        .score-gauge-container {
+            position: relative;
+            width: 160px;
+            height: 160px;
+            margin: 0 auto;
+        }
+        .score-number {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
+            font-weight: 800;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .text-muted {
+            color: #94a3b8 !important;
+        }
+
+        /* Table Styling */
+        .table-custom {
+            color: var(--text-main) !important;
+            border-collapse: separate !important;
+            border-spacing: 0 10px !important;
+            width: 100%;
+            background: transparent !important;
+        }
+        .table-custom th {
+            border: none !important;
+            background: transparent !important;
+            padding: 15px !important;
+            color: #cbd5e1 !important;
+            font-weight: 600 !important;
+        }
+        .table-custom tr.data-row {
+            background: transparent !important;
+            transition: all 0.2s ease;
+        }
+        .table-custom tr.data-row td {
+            background: rgba(255, 255, 255, 0.03) !important;
+            color: var(--text-main) !important;
+            padding: 18px 15px !important;
+            border-top: 1px solid var(--glass-border) !important;
+            border-bottom: 1px solid var(--glass-border) !important;
+            border-left: none !important;
+            border-right: none !important;
+        }
+        .table-custom tr.data-row td:first-child {
+            border-left: 1px solid var(--glass-border) !important;
+            border-top-left-radius: 12px !important;
+            border-bottom-left-radius: 12px !important;
+        }
+        .table-custom tr.data-row td:last-child {
+            border-right: 1px solid var(--glass-border) !important;
+            border-top-right-radius: 12px !important;
+            border-bottom-right-radius: 12px !important;
+        }
+        .table-custom tr.data-row td .text-muted {
+            color: #94a3b8 !important;
+        }
+        .table-custom tr.data-row:hover td {
+            background: rgba(255, 255, 255, 0.06) !important;
+        }
+
+        .modal-custom .modal-content {
+            background: #0f102c;
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.5);
+            color: var(--text-main);
+        }
+        .modal-custom .modal-header {
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .modal-custom .modal-footer {
+            border-top: 1px solid var(--glass-border);
+        }
+
+        /* Custom Progress Bars */
+        .progress-custom {
+            height: 8px;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.05);
+            overflow: hidden;
+        }
+        .progress-bar-custom {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 0.6s ease;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top glass-nav py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold fs-4 d-flex align-items-center gap-2" href="#">
+                <i class="fas fa-shield-halved text-danger animate-pulse"></i>
+                <span>Phishing<span class="text-danger">Shield</span></span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <!-- Navigation Tabs Links -->
+                <div class="navbar-nav mx-auto gap-2">
+                    <a class="nav-link-custom active" href="#" onclick="switchTab('scannerTab', this)">
+                        <i class="fas fa-magnifying-glass"></i> Scanner
+                    </a>
+                    <a class="nav-link-custom" href="#" onclick="switchTab('analyticsTab', this)">
+                        <i class="fas fa-chart-pie"></i> Analytics
+                    </a>
+                    <a class="nav-link-custom" href="#" onclick="switchTab('historyTab', this)">
+                        <i class="fas fa-clock-rotate-left"></i> History
+                    </a>
+                </div>
+
+                <div class="navbar-nav align-items-center gap-3">
+                    <span class="text-white fw-bold" id="welcomeUser">👋 Guest</span>
+                    <button class="btn btn-outline-custom py-2 px-3" onclick="logout()">
+                        <i class="fas fa-right-from-bracket me-2 text-danger"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENT WRAPPER -->
+    <div class="container pt-5 mt-5 pb-5">
+        
+        <!-- ================== SCANNER TAB ================== -->
+        <div id="scannerTab" class="tab-content-pane active">
+            <div class="row g-4 mt-2">
+                
+                <!-- INPUT CARD -->
+                <div class="col-lg-7">
+                    <div class="glass-card p-4 h-100">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <h4 class="fw-bold mb-0">
+                                <i class="fas fa-envelope-open-text text-danger me-2"></i> Email Threat Scan
+                            </h4>
+                            <span class="text-muted small" id="charCount">0 characters</span>
+                        </div>
+                        <p class="text-muted small mb-3">
+                            Paste the full contents of any email, including body copy and headers if available, to run our multi-vector heuristic phishing analyzer.
+                        </p>
+                        
+                        <textarea
+                            id="emailInput"
+                            class="form-control form-control-custom mb-3"
+                            rows="12"
+                            placeholder="Dear user, we detected suspicious activity. Please verify your login credentials..."
+                            oninput="updateCharCount()"></textarea>
+
+                        <div class="d-flex gap-3">
+                            <button id="analyzeBtn" class="btn btn-accent w-100 py-3" onclick="analyzeEmail()">
+                                <i class="fas fa-shield-halved me-2"></i> Run Phishing Analysis
+                            </button>
+                            <button id="clearInputBtn" class="btn btn-outline-custom" onclick="clearInput()">
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SCANNER RESULTS -->
+                <div class="col-lg-5">
+                    <!-- Default State -->
+                    <div id="emptyResultCard" class="glass-card p-5 text-center d-flex flex-column align-items-center justify-content-center h-100">
+                        <div class="p-4 rounded-circle bg-dark mb-4 border border-secondary" style="width: 80px; height: 80px; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-radar-scan text-muted fs-2"></i>
+                        </div>
+                        <h5 class="fw-bold">Awaiting Scan Input</h5>
+                        <p class="text-muted small px-3">
+                            Once you paste the email and run the analysis, the real-time threat score, category classification, explanation and link checks will render here.
+                        </p>
+                    </div>
+
+                    <!-- Populated State -->
+                    <div id="resultCard" class="glass-card p-4 h-100" style="display:none;">
+                        <h4 class="fw-bold mb-4 text-center">Threat Assessment</h4>
+                        
+                        <div class="row align-items-center mb-4">
+                            <!-- Gauge -->
+                            <div class="col-6 text-center border-end border-secondary">
+                                <div class="score-gauge-container">
+                                    <svg width="160" height="160" viewBox="0 0 160 160">
+                                        <circle cx="80" cy="80" r="70" stroke="rgba(255,255,255,0.05)" stroke-width="12" fill="none" />
+                                        <circle id="gaugeProgress" cx="80" cy="80" r="70" stroke="var(--primary-accent)" stroke-width="12" fill="none" 
+                                                stroke-dasharray="440" stroke-dashoffset="440" stroke-linecap="round" transform="rotate(-90 80 80)" 
+                                                style="transition: stroke-dashoffset 1s ease-out;"/>
+                                    </svg>
+                                    <div class="score-number" id="riskScore">0</div>
+                                </div>
+                                <span class="text-muted small">Risk Score (0-100)</span>
+                            </div>
+
+                            <!-- Badges -->
+                            <div class="col-6 ps-4">
+                                <div class="mb-3">
+                                    <span class="text-muted d-block small mb-1">Risk Severity</span>
+                                    <span id="riskLevel" class="badge-risk badge-risk-safe">SAFE</span>
+                                </div>
+                                <div>
+                                    <span class="text-muted d-block small mb-1">Email Category</span>
+                                    <span id="emailCategory" class="badge-cat badge-cat-personal">Personal</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rule List Summary -->
+                        <div class="p-3 rounded-4 mb-3 border border-secondary" style="background: rgba(0,0,0,0.2);">
+                            <h6 class="fw-bold small mb-2"><i class="fas fa-list-check text-warning me-2"></i>Triggered Flags</h6>
+                            <div id="riskReport" class="small" style="max-height: 120px; overflow-y: auto;"></div>
+                        </div>
+
+                        <button class="btn btn-outline-custom w-100" onclick="viewDetailedVerdict()">
+                            <i class="fas fa-file-invoice me-2"></i> View Deep Investigation
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ================== ANALYTICS TAB ================== -->
+        <div id="analyticsTab" class="tab-content-pane">
+            <!-- KPI CARDS -->
+            <div class="row g-4 mt-2">
+                <!-- KPI 1 -->
+                <div class="col-md-3">
+                    <div class="glass-card kpi-card">
+                        <div>
+                            <span class="text-muted small fw-semibold">Total Analyzed</span>
+                            <h3 class="fw-bold mb-0 mt-1" id="kpiTotal">0</h3>
+                        </div>
+                        <div class="kpi-icon bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25">
+                            <i class="fas fa-mail-bulk"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- KPI 2 -->
+                <div class="col-md-3">
+                    <div class="glass-card kpi-card">
+                        <div>
+                            <span class="text-muted small fw-semibold">Average Risk</span>
+                            <h3 class="fw-bold mb-0 mt-1" id="kpiAvgScore">0</h3>
+                        </div>
+                        <div class="kpi-icon bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25">
+                            <i class="fas fa-gauge-high"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- KPI 3 -->
+                <div class="col-md-3">
+                    <div class="glass-card kpi-card">
+                        <div>
+                            <span class="text-muted small fw-semibold">Phishing Blocked</span>
+                            <h3 class="fw-bold mb-0 mt-1" id="kpiPhishingCount">0</h3>
+                        </div>
+                        <div class="kpi-icon bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25">
+                            <i class="fas fa-ban"></i>
+                        </div>
+                    </div>
+                </div>
+                <!-- KPI 4 -->
+                <div class="col-md-3">
+                    <div class="glass-card kpi-card">
+                        <div>
+                            <span class="text-muted small fw-semibold">Safe Ratio</span>
+                            <h3 class="fw-bold mb-0 mt-1" id="kpiSafeRatio">0%</h3>
+                        </div>
+                        <div class="kpi-icon bg-success bg-opacity-10 text-success border border-success border-opacity-25">
+                            <i class="fas fa-shield-heart"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CHARTS GRID -->
+            <div class="row g-4 mt-3">
+                <!-- Chart 1: Doughnut -->
+                <div class="col-lg-4">
+                    <div class="glass-card p-4 h-100">
+                        <h5 class="fw-bold mb-3"><i class="fas fa-skull-crossbones text-danger me-2"></i>Risk Severity Split</h5>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="riskChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <!-- Chart 2: Category Bar -->
+                <div class="col-lg-4">
+                    <div class="glass-card p-4 h-100">
+                        <h5 class="fw-bold mb-3"><i class="fas fa-tags text-info me-2"></i>Email Categories</h5>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <!-- Chart 3: Line Chart -->
+                <div class="col-lg-4">
+                    <div class="glass-card p-4 h-100">
+                        <h5 class="fw-bold mb-3"><i class="fas fa-chart-line text-success me-2"></i>Risk Score Trend</h5>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="trendChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================== HISTORY TAB ================== -->
+        <div id="historyTab" class="tab-content-pane">
+            <div class="glass-card p-4 mt-4">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+                    <h4 class="fw-bold mb-0">
+                        <i class="fas fa-list-check text-info me-2"></i> Threat Database
+                    </h4>
+
+                    <!-- Controls and Filtering -->
+                    <div class="d-flex flex-wrap align-items-center gap-3">
+                        <!-- Sort Control -->
+                        <div class="d-flex align-items-center gap-2">
+                            <label class="small text-muted fw-bold text-nowrap">Sort By:</label>
+                            <select id="sortSelect" class="form-select form-select-custom small" onchange="loadHistory()">
+                                <option value="date-desc">Newest First</option>
+                                <option value="date-asc">Oldest First</option>
+                                <option value="score-desc">Spam (Highest)</option>
+                                <option value="score-asc">Spam (Lowest)</option>
+                            </select>
+                        </div>
+
+                        <!-- Filter Category Control -->
+                        <div class="d-flex align-items-center gap-2">
+                            <label class="small text-muted fw-bold text-nowrap">Category:</label>
+                            <select id="filterCategorySelect" class="form-select form-select-custom small" onchange="applyFilters()">
+                                <option value="ALL">All Categories</option>
+                                <option value="Personal">Personal</option>
+                                <option value="Social">Social</option>
+                                <option value="Updates">Updates</option>
+                                <option value="Promotional">Promotional</option>
+                            </select>
+                        </div>
+
+                        <!-- Clear Database button -->
+                        <button class="btn btn-outline-custom text-danger border-danger border-opacity-25" onclick="confirmClearHistory()">
+                            <i class="fas fa-trash-can"></i> Clear History
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Table Container -->
+                <div class="table-responsive">
+                    <table class="table table-custom">
+                        <thead>
+                            <tr>
+                                <th style="width: 15%">Date/Time</th>
+                                <th style="width: 45%">Email Content Snippet</th>
+                                <th style="width: 12%">Category</th>
+                                <th style="width: 15%">Spam Score</th>
+                                <th style="width: 13%; text-align: center;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- Injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty state for history -->
+                <div id="emptyHistoryState" class="text-center py-5" style="display: none;">
+                    <i class="fas fa-folder-open text-muted fs-1 mb-3"></i>
+                    <h5>No History Scans Found</h5>
+                    <p class="text-muted small">Perform email scans on the Scanner tab to populate this database.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ================== DEEP VERDICT DETAIL MODAL ================== -->
+    <div class="modal fade modal-custom" id="verdictModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold" id="modalTitle">
+                        <i class="fas fa-shield-halved text-danger me-2"></i> Phishing Detection Deep Investigation
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4" style="max-height: 70vh; overflow-y: auto;">
+                    
+                    <!-- Basic Assessment -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-4 text-center border border-secondary" style="background: rgba(0,0,0,0.2);">
+                                <h6 class="text-muted small mb-1">Threat Score</h6>
+                                <h1 class="fw-extrabold text-danger mb-0" id="modalScore">0</h1>
+                                <span class="badge-risk" id="modalRiskBadge">SAFE</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-4 text-center border border-secondary" style="background: rgba(0,0,0,0.2);">
+                                <h6 class="text-muted small mb-1">Classification Category</h6>
+                                <h3 class="fw-bold mt-2 mb-2" id="modalCategoryText">-</h3>
+                                <span class="badge-cat" id="modalCategoryBadge">Personal</span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 rounded-4 text-center border border-secondary" style="background: rgba(0,0,0,0.2);">
+                                <h6 class="text-muted small mb-1">Scan Date & User</h6>
+                                <div class="mt-2" style="font-size: 0.9rem;" id="modalDateText">-</div>
+                                <span class="badge bg-secondary mt-2" id="modalUserBadge">-</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Explanations Reasoning Section -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-warning"><i class="fas fa-file-waveform me-2"></i>Verdict Analysis & Reasoning</h6>
+                        <div class="p-3 rounded-4 border border-secondary" style="background: rgba(255,255,255,0.02); line-height: 1.6;" id="modalExplanationContent">
+                            <!-- Injected reasoning explanation -->
+                        </div>
+                    </div>
+
+                    <!-- Link Checking Section -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-info"><i class="fas fa-link me-2"></i>URL Link Checking & Detection</h6>
+                        <div class="p-3 rounded-4 border border-secondary" style="background: rgba(255,255,255,0.02);">
+                            <div class="table-responsive">
+                                <table class="table table-dark table-striped mb-0 small align-middle">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 50%">Extracted URL</th>
+                                            <th style="width: 15%">Status</th>
+                                            <th style="width: 35%">Detection Reason</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="modalUrlTableBody">
+                                        <!-- Injected URLs -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Original Email Body Section -->
+                    <div>
+                        <h6 class="fw-bold text-muted"><i class="fas fa-code me-2"></i>Original Email Content</h6>
+                        <pre class="p-3 rounded-4 border border-secondary text-light mb-0" style="white-space: pre-wrap; font-family: monospace; font-size: 0.85rem; max-height: 200px; overflow-y: auto; background: rgba(0,0,0,0.4);" id="modalOriginalContent"></pre>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-custom" data-bs-dismiss="modal">Close Investigation</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // 🔐 Protect Page Session
+        if (!localStorage.getItem("loggedIn")) {
+            window.location.href = "login.html";
+        }
+
+        const currentUser = localStorage.getItem("currentUser") || "Guest";
+        document.getElementById("welcomeUser").innerText = "👋 " + currentUser;
+
+        // Global Variables
+        let currentScanResult = null; // Holds the last scanned result
+        let historyData = [];         // Raw historical scans from server
+        let filteredHistory = [];     // Filtered scans
+        let verdictModalObj = null;
+
+        // Charts Instances
+        let riskChartInst = null;
+        let categoryChartInst = null;
+        let trendChartInst = null;
+
+        document.addEventListener("DOMContentLoaded", function () {
+            verdictModalObj = new bootstrap.Modal(document.getElementById('verdictModal'));
+            updateCharCount();
+
+            // Load historical data immediately
+            loadHistory();
+        });
+
+        // Tab Switching Logic
+        function switchTab(tabId, el) {
+            // Remove active classes
+            document.querySelectorAll('.nav-link-custom').forEach(link => {
+                link.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content-pane').forEach(pane => {
+                pane.classList.remove('active');
+            });
+
+            // Set active
+            if (el) el.classList.add('active');
+            const targetPane = document.getElementById(tabId);
+            if (targetPane) targetPane.classList.add('active');
+
+            // Special: Re-render charts or history when changing tabs to prevent Chart.js scaling issues
+            if (tabId === 'analyticsTab') {
+                renderCharts();
+            } else if (tabId === 'historyTab') {
+                loadHistory();
+            }
+        }
+
+        // Live Character Count
+        function updateCharCount() {
+            const content = document.getElementById("emailInput").value;
+            document.getElementById("charCount").innerText = content.length + " characters";
+        }
+
+        function clearInput() {
+            document.getElementById("emailInput").value = "";
+            updateCharCount();
+            document.getElementById("emptyResultCard").style.display = "flex";
+            document.getElementById("resultCard").style.display = "none";
+            currentScanResult = null;
+        }
+
+        // 🔍 Analyze Email
+        async function analyzeEmail() {
+            const email = document.getElementById('emailInput').value.trim();
+            if (!email) {
+                alert("⚠️ Please enter email content first!");
+                return;
+            }
+
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Analyzing Email...';
+
+            try {
+                const response = await fetch('/api/phishing/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        content: email,
+                        username: currentUser
+                    })
+                });
+
+                const data = await response.json();
+                console.log("Scan Response Data:", data);
+                currentScanResult = data;
+                
+                // Show result card
+                document.getElementById("emptyResultCard").style.display = "none";
+                const resultCard = document.getElementById("resultCard");
+                resultCard.style.display = "block";
+
+                // Update UI fields
+                document.getElementById('riskScore').innerText = data.score !== undefined ? data.score : 0;
+                
+                // Trigger gauge animation
+                const percentage = data.score || 0;
+                const offset = 440 - (440 * percentage) / 100;
+                document.getElementById("gaugeProgress").setAttribute("stroke-dashoffset", offset);
+
+                // Set gauge color based on score
+                let color = "var(--accent-success)";
+                if (percentage >= 90) color = "#dc2626"; // Critical
+                else if (percentage >= 70) color = "#ef4444"; // High
+                else if (percentage >= 50) color = "var(--accent-warning)"; // Medium
+                else if (percentage >= 25) color = "var(--accent-info)"; // Low
+                document.getElementById("gaugeProgress").setAttribute("stroke", color);
+
+                // Severe Level Badge
+                const levelBadge = document.getElementById('riskLevel');
+                const riskLevelStr = data.riskLevel || "SAFE";
+                levelBadge.innerText = riskLevelStr;
+                levelBadge.className = "badge-risk badge-risk-" + riskLevelStr.toLowerCase();
+
+                // Category Badge
+                const categoryBadge = document.getElementById('emailCategory');
+                const categoryStr = data.category || "Personal";
+                categoryBadge.innerText = categoryStr;
+                categoryBadge.className = "badge-cat badge-cat-" + categoryStr.toLowerCase();
+
+                // Report summary triggers
+                const reportText = data.report || "✅ No phishing indicators\n📊 Score: 0/100";
+                document.getElementById('riskReport').innerHTML = reportText.replace(/\n/g, "<br>");
+
+                // Refresh history database
+                loadHistory();
+
+            } catch (err) {
+                alert("⚠️ Error connecting to server API: " + err);
+                console.error("Javascript Error in analyzeEmail:", err);
+            } finally {
+                analyzeBtn.disabled = false;
+                analyzeBtn.innerHTML = '<i class="fas fa-shield-halved me-2"></i> Run Phishing Analysis';
+            }
+        }
+
+        // View Detailed verdict modal on current result
+        function viewDetailedVerdict() {
+            if (!currentScanResult) return;
+            openModal(
+                currentScanResult.score,
+                currentScanResult.riskLevel,
+                currentScanResult.category,
+                "Just now",
+                currentUser,
+                currentScanResult.explanation,
+                currentScanResult.detectedUrls,
+                document.getElementById('emailInput').value
+            );
+        }
+
+        // Open details modal
+        function openModal(score, level, category, date, user, explanation, urls, content) {
+            const safeLevel = level || "SAFE";
+            const safeCategory = category || "Personal";
+            
+            document.getElementById('modalScore').innerText = score !== undefined ? score : 0;
+            
+            const riskBadge = document.getElementById('modalRiskBadge');
+            riskBadge.innerText = safeLevel;
+            riskBadge.className = "badge-risk badge-risk-" + safeLevel.toLowerCase();
+
+            const catText = document.getElementById('modalCategoryText');
+            catText.innerText = safeCategory;
+
+            const catBadge = document.getElementById('modalCategoryBadge');
+            catBadge.innerText = safeCategory;
+            catBadge.className = "badge-cat badge-cat-" + safeCategory.toLowerCase();
+
+            document.getElementById('modalDateText').innerText = date || "-";
+            document.getElementById('modalUserBadge').innerText = "User: " + (user || "Guest");
+            
+            // Format explanation markdown bold statements
+            let formattedExp = (explanation || "No explanation provided.")
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/• (.*?)\n/g, '<li>$1</li>');
+            formattedExp = formattedExp.replace(/\n/g, "<br>");
+            document.getElementById('modalExplanationContent').innerHTML = formattedExp;
+
+            // Render URL link checks table
+            const urlTableBody = document.getElementById('modalUrlTableBody');
+            urlTableBody.innerHTML = '';
+            
+            if (urls && urls.length > 0) {
+                urls.forEach(urlObj => {
+                    const statusBadge = urlObj.suspicious 
+                        ? '<span class="badge bg-danger">SUSPICIOUS</span>'
+                        : '<span class="badge bg-success">CLEAN</span>';
+                    
+                    const row = `
+                        <tr>
+                            <td class="text-break"><code class="text-info">${escapeHtml(urlObj.url)}</code></td>
+                            <td>${statusBadge}</td>
+                            <td>${escapeHtml(urlObj.reason)}</td>
+                        </tr>
+                    `;
+                    urlTableBody.innerHTML += row;
+                });
+            } else {
+                urlTableBody.innerHTML = '<tr><td colspan="3" class="text-center text-muted py-3">No hyperlinks detected in this email.</td></tr>';
+            }
+
+            document.getElementById('modalOriginalContent').innerText = content;
+            verdictModalObj.show();
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // 📜 Load History from server API
+        async function loadHistory() {
+            const sortVal = document.getElementById("sortSelect").value.split("-");
+            const sortBy = sortVal[0];
+            const order = sortVal[1];
+
+            try {
+                const response = await fetch(`/api/phishing/history?sortBy=${sortBy}&order=${order}`);
+                const data = await response.json();
+                historyData = data;
+                applyFilters();
+            } catch (err) {
+                console.error("Failed to load scan history:", err);
+            }
+        }
+
+        function applyFilters() {
+            const category = document.getElementById("filterCategorySelect").value;
+            
+            filteredHistory = historyData.filter(item => {
+                if (category !== "ALL" && item.category !== category) return false;
+                return true;
+            });
+
+            renderHistoryTable(filteredHistory);
+            // If currently on analytics tab, update it
+            if (document.getElementById('analyticsTab').classList.contains('active')) {
+                renderCharts();
+            }
+        }
+
+        // Render history database table
+        function renderHistoryTable(data) {
+            const tbody = document.getElementById("historyTableBody");
+            const emptyState = document.getElementById("emptyHistoryState");
+            tbody.innerHTML = "";
+
+            if (data.length === 0) {
+                emptyState.style.display = "block";
+                return;
+            }
+            emptyState.style.display = "none";
+
+            data.forEach(item => {
+                const date = new Date(item.timestamp);
+                const dateStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const snippet = item.content.length > 80 ? item.content.substring(0, 80) + '...' : item.content;
+                
+                // Color for progress bar
+                let barColor = "bg-success";
+                if (item.score >= 90) barColor = "bg-danger";
+                else if (item.score >= 70) barColor = "bg-danger";
+                else if (item.score >= 50) barColor = "bg-warning";
+                else if (item.score >= 25) barColor = "bg-info";
+
+                // URL parser
+                const urls = JSON.parse(item.detectedUrlsJson || '[]');
+                const itemCat = item.category || "Personal";
+                
+                const tr = document.createElement("tr");
+                tr.className = "data-row";
+                tr.innerHTML = `
+                    <td class="small text-muted">${dateStr}</td>
+                    <td class="text-light fw-medium" style="font-size: 0.9rem;">${escapeHtml(snippet)}</td>
+                    <td><span class="badge-cat badge-cat-${itemCat.toLowerCase()}">${itemCat}</span></td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="fw-bold text-light" style="width: 30px;">${item.score}%</span>
+                            <div class="progress-custom flex-grow-1">
+                                <div class="progress-bar-custom ${barColor}" style="width: ${item.score}%"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td style="text-align: center;">
+                        <button class="btn btn-outline-custom btn-sm py-1 px-3" onclick="viewHistoryItemDetails(${item.id})">
+                            Investigate
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // View single history item
+        function viewHistoryItemDetails(id) {
+            const item = historyData.find(i => i.id === id);
+            if (!item) return;
+            
+            const date = new Date(item.timestamp);
+            const dateStr = date.toLocaleDateString() + ' ' + date.toLocaleTimeString();
+            const urls = JSON.parse(item.detectedUrlsJson || '[]');
+
+            openModal(
+                item.score,
+                item.riskLevel,
+                item.category,
+                dateStr,
+                item.username,
+                item.explanation,
+                urls,
+                item.content
+            );
+        }
+
+        // Clear Database confirm
+        function confirmClearHistory() {
+            if (confirm("🚨 WARNING: Are you sure you want to permanently clear the phishing intelligence database? This action cannot be undone.")) {
+                fetch('/api/phishing/history/clear', { method: 'POST' })
+                .then(res => res.json())
+                .then(() => {
+                    loadHistory();
+                    clearInput();
+                })
+                .catch(err => alert("Error: " + err));
+            }
+        }
+
+        // Render Chart.js analytics
+        function renderCharts() {
+            // Aggregate values
+            const total = historyData.length;
+            document.getElementById("kpiTotal").innerText = total;
+
+            if (total === 0) {
+                document.getElementById("kpiAvgScore").innerText = "0";
+                document.getElementById("kpiPhishingCount").innerText = "0";
+                document.getElementById("kpiSafeRatio").innerText = "0%";
+                return;
+            }
+
+            const avgScore = Math.round(historyData.reduce((sum, item) => sum + item.score, 0) / total);
+            document.getElementById("kpiAvgScore").innerText = avgScore;
+
+            const phishCount = historyData.filter(i => i.score >= 70).length;
+            document.getElementById("kpiPhishingCount").innerText = phishCount;
+
+            const safeCount = historyData.filter(i => i.score < 25).length;
+            const safeRatio = Math.round((safeCount / total) * 100);
+            document.getElementById("kpiSafeRatio").innerText = safeRatio + "%";
+
+            // Count distribution
+            const severities = { SAFE: 0, LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0 };
+            const categories = { Personal: 0, Social: 0, Updates: 0, Promotional: 0 };
+            
+            // Map trend
+            const trendData = [...historyData]
+                .sort((a,b) => a.timestamp.localeCompare(b.timestamp))
+                .slice(-10); // Last 10 scans
+
+            historyData.forEach(item => {
+                severities[item.riskLevel] = (severities[item.riskLevel] || 0) + 1;
+                categories[item.category] = (categories[item.category] || 0) + 1;
+            });
+
+            // 1. Doughnut chart
+            if (riskChartInst) riskChartInst.destroy();
+            const ctxRisk = document.getElementById("riskChart").getContext("2d");
+            riskChartInst = new Chart(ctxRisk, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Safe', 'Low', 'Medium', 'High', 'Critical'],
+                    datasets: [{
+                        data: [severities.SAFE, severities.LOW, severities.MEDIUM, severities.HIGH, severities.CRITICAL],
+                        backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#f97316', '#ef4444'],
+                        borderWidth: 1,
+                        borderColor: '#12123a'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { color: '#a4b0be', font: { family: 'Plus Jakarta Sans' } } }
+                    }
+                }
+            });
+
+            // 2. Bar chart
+            if (categoryChartInst) categoryChartInst.destroy();
+            const ctxCat = document.getElementById("categoryChart").getContext("2d");
+            categoryChartInst = new Chart(ctxCat, {
+                type: 'bar',
+                data: {
+                    labels: ['Personal', 'Social', 'Updates', 'Promo'],
+                    datasets: [{
+                        label: 'Emails count',
+                        data: [categories.Personal, categories.Social, categories.Updates, categories.Promotional],
+                        backgroundColor: ['#93c5fd', '#c4b5fd', '#6ee7b7', '#fdba74'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#a4b0be' } },
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#a4b0be', stepSize: 1 } }
+                    }
+                }
+            });
+
+            // 3. Line chart
+            if (trendChartInst) trendChartInst.destroy();
+            const ctxTrend = document.getElementById("trendChart").getContext("2d");
+            
+            const trendLabels = trendData.map((d, index) => {
+                const date = new Date(d.timestamp);
+                return (date.getMonth() + 1) + '/' + date.getDate() + ' #' + (index + 1);
+            });
+            const trendScores = trendData.map(d => d.score);
+
+            trendChartInst = new Chart(ctxTrend, {
+                type: 'line',
+                data: {
+                    labels: trendLabels,
+                    datasets: [{
+                        label: 'Risk Score %',
+                        data: trendScores,
+                        borderColor: '#ff4757',
+                        backgroundColor: 'rgba(255, 71, 87, 0.1)',
+                        fill: true,
+                        tension: 0.3,
+                        pointBackgroundColor: '#ff4757',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#a4b0be' } },
+                        y: { 
+                            min: 0, 
+                            max: 100, 
+                            grid: { color: 'rgba(255,255,255,0.05)' }, 
+                            ticks: { color: '#a4b0be' } 
+                        }
+                    }
+                }
+            });
+        }
+
+        // 🚪 Logout
+        function logout() {
+            localStorage.removeItem("loggedIn");
+            localStorage.removeItem("currentUser");
+            window.location.href = "login.html";
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishingShield - AI Phishing Detection</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f0f23 0%, #2a2a4a 50%, #1a1a3a 100%);
+            min-height: 100vh;
+            font-family: 'Inter', -apple-system, sans-serif;
+        }
+        .hero {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+        .btn-primary {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 16px;
+            padding: 16px 40px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 20px 40px rgba(102,126,234,0.4);
+        }
+        .feature-card {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        .feature-card:hover {
+            transform: translateY(-10px);
+            background: rgba(255,255,255,0.1);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.4);
+        }
+        /* Navbar container */
+.nav-buttons {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+}
+
+/* Base button style */
+.btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+/* Outline buttons (Features & Demo) */
+.btn-outline {
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    background: transparent;
+}
+
+.btn-outline:hover {
+    background: rgba(216, 10, 10, 0.901);
+    border-color: #ffffff;
+}
+
+/* Primary button (Login) */
+.btn-primary {
+    background: #ff4d4d;
+    color: #ffffff;
+    border: none;
+}
+
+.btn-primary:hover {
+    background: #e63c3c;
+    transform: translateY(-1px);
+}
+/* Common button style for all */
+.btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    text-decoration: none;
+    font-weight: 500;
+    background: #ff4d4d;
+    color: #ffffff;
+    border: none;
+    transition: all 0.3s ease;
+}
+
+/* Hover effect */
+.btn:hover {
+    background: #e63c3c;
+    transform: translateY(-1px);
+}
+    </style>
+</head>
+<body class="text-white">
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-transparent fixed-top">
+    <div class="container">
+
+        <a class="navbar-brand fw-bold fs-3" href="#">
+            <i class="fas fa-shield-halved text-danger me-2"></i>PhishingShield
+        </a>
+
+         <div class="nav-buttons">
+
+            <a href="#features" class="btn">
+                Features
+            </a>
+
+            <a href="#demo" class="btn">
+                Demo
+            </a>
+
+            <a href="login.html" class="btn">
+                Login
+            </a>
+
+            <a href="register.html" class="btn">
+                Register
+            </a>
+
+        </div>
+    </div>
+</nav>
+
+    <!-- Hero Section -->
+    <section class="min-vh-100 d-flex align-items-center pt-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-2 fw-bold mb-4 animate__animated animate__fadeIn">
+                        Stop Phishing
+                        <span class="text-danger d-block">in Seconds</span>
+                    </h1>
+                    <p class="lead fs-4 mb-5 opacity-90">
+                        AI-powered email analysis detects phishing attempts instantly.
+                        Protect yourself, your team, and your organization.
+                    </p>
+                   
+                </div>
+                <div class="col-lg-6 text-center">
+                    <div class="hero p-5 rounded-4 shadow-lg animate__animated animate__zoomIn">
+                        <i class="fas fa-shield-check fa-6x text-success mb-4"></i>
+                        <h3 class="mb-4">95%+ Accuracy</h3>
+                        <div class="row text-center g-3">
+                            <div class="col-6">
+                                <div class="h4 fw-bold text-danger mb-1">100</div>
+                                <div class="small text-white-50">Max Score</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="h4 fw-bold text-success mb-1">0.2s</div>
+                                <div class="small text-white-50">Analysis</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="py-5">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-bold mb-4">Why Choose PhishingShield?</h2>
+                <p class="lead text-white-50 w-75 mx-auto">
+                    Advanced AI detects phishing patterns humans miss
+                </p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="feature-card p-5 text-center h-100">
+                        <i class="fas fa-brain fa-3x text-primary mb-4"></i>
+                        <h4 class="fw-bold mb-3">AI Detection</h4>
+                        <p class="text-white-50">Analyzes sender patterns, malicious URLs, urgent language</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card p-5 text-center h-100">
+                        <i class="fas fa-bolt fa-3x text-warning mb-4"></i>
+                        <h4 class="fw-bold mb-3">Real-time</h4>
+                        <p class="text-white-50">Results in 200ms. No waiting.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card p-5 text-center h-100">
+                        <i class="fas fa-shield-alt fa-3x text-success mb-4"></i>
+                        <h4 class="fw-bold mb-3">95% Accuracy</h4>
+                        <p class="text-white-50">Battle-tested against 10k+ phishing samples</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Section -->
+    <section id="demo" class="py-5 bg-dark bg-opacity-25">
+        <div class="container">
+            <div class="text-center mb-5">
+                <h2 class="display-5 fw-bold mb-4">Live Demo</h2>
+                <p class="lead text-white-50">Try it now - paste any email</p>
+            </div>
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="glass p-5 rounded-4 shadow-lg text-center">
+                        <a href="dashboard.html" class="btn btn-danger btn-lg shadow-lg">
+                            <i class="fas fa-play-circle me-2"></i>
+                            Launch Phishing Detector
+                        </a>
+                        <div class="mt-4 small text-white-50">
+                            No signup required • Instant analysis • 100% private
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.js"></script>
+</body>
+</html>
